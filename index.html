@@ -1,0 +1,571 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>Painel Head Sensi · Módulo Tático</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            user-select: none;
+        }
+
+        body {
+            min-height: 100vh;
+            background: radial-gradient(circle at 20% 30%, #070b14, #020408);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-family: 'Segoe UI', 'Poppins', 'Orbitron', 'Rajdhani', monospace;
+            padding: 20px;
+        }
+
+        /* Painel premium — estilo next-gen tático, sem avisos */
+        .panel {
+            max-width: 660px;
+            width: 100%;
+            background: rgba(6, 10, 18, 0.72);
+            backdrop-filter: blur(16px);
+            border-radius: 2rem;
+            border: 1px solid rgba(255, 70, 130, 0.5);
+            box-shadow: 0 30px 50px rgba(0, 0, 0, 0.7), 0 0 0 1px rgba(255, 70, 130, 0.25) inset, 0 0 25px rgba(255, 30, 90, 0.4);
+            padding: 1.8rem 2rem;
+            transition: all 0.2s ease;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 2rem;
+            border-bottom: 1px solid rgba(255, 70, 130, 0.6);
+            padding-bottom: 0.9rem;
+            position: relative;
+        }
+
+        .header h1 {
+            font-size: 2.3rem;
+            font-weight: 800;
+            letter-spacing: 3px;
+            background: linear-gradient(135deg, #ffaacc, #ff3366, #dd1155);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            text-shadow: 0 0 15px rgba(255, 50, 100, 0.7);
+        }
+
+        .sensi-badge {
+            font-size: 0.75rem;
+            background: rgba(255, 50, 100, 0.25);
+            display: inline-block;
+            padding: 5px 16px;
+            border-radius: 40px;
+            color: #ff88aa;
+            margin-top: 10px;
+            letter-spacing: 1.5px;
+            border: 0.5px solid rgba(255, 80, 120, 0.7);
+            font-weight: bold;
+            backdrop-filter: blur(4px);
+        }
+
+        .sub {
+            font-size: 0.68rem;
+            color: #ff7799;
+            margin-top: 6px;
+            font-weight: 500;
+        }
+
+        /* cards com detalhe neon vermelho/rosa */
+        .feature-card {
+            background: rgba(0, 0, 0, 0.55);
+            border-radius: 1.5rem;
+            margin-bottom: 1.6rem;
+            padding: 0.9rem 1.3rem;
+            border-left: 4px solid #ff3366;
+            transition: 0.2s ease;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.5);
+        }
+
+        .feature-card:hover {
+            background: rgba(15, 10, 22, 0.7);
+            border-left-color: #ff6699;
+            transform: translateY(-1px);
+        }
+
+        .feature-title {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .feature-title h3 {
+            font-size: 1.38rem;
+            font-weight: 600;
+            color: #fff0f5;
+            letter-spacing: 1px;
+            text-shadow: 0 0 3px #ff3366;
+        }
+
+        .icon {
+            font-size: 1.7rem;
+            filter: drop-shadow(0 0 4px #ff5577);
+        }
+
+        /* toggle visual (switch) */
+        .toggle-dummy {
+            width: 54px;
+            height: 28px;
+            background: #1f1825;
+            border-radius: 40px;
+            display: inline-flex;
+            align-items: center;
+            padding: 3px;
+            cursor: pointer;
+            transition: 0.15s;
+            border: 1px solid rgba(255,255,255,0.15);
+            box-shadow: inset 0 1px 5px #00000088;
+        }
+
+        .toggle-dummy .knob {
+            width: 22px;
+            height: 22px;
+            background: #aa7faa;
+            border-radius: 50%;
+            transition: 0.2s;
+            box-shadow: 0 1px 4px black;
+        }
+
+        .toggle-dummy.active {
+            background: #ff2a5e;
+            border-color: #ffaacc;
+            box-shadow: 0 0 9px #ff3366;
+        }
+
+        .toggle-dummy.active .knob {
+            transform: translateX(26px);
+            background: white;
+        }
+
+        .control-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin: 12px 0 6px;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .control-label {
+            color: #ffcfdf;
+            font-weight: 500;
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .value-display {
+            background: #0d0815;
+            padding: 4px 14px;
+            border-radius: 20px;
+            font-family: monospace;
+            font-weight: bold;
+            color: #ff5f8e;
+            font-size: 0.85rem;
+            border: 1px solid #ff3366;
+            box-shadow: 0 0 2px rgba(255,51,102,0.3);
+        }
+
+        input[type="range"] {
+            width: 100%;
+            height: 5px;
+            -webkit-appearance: none;
+            background: #2a1e2e;
+            border-radius: 8px;
+            outline: none;
+            margin: 12px 0;
+        }
+
+        input[type="range"]:focus {
+            outline: none;
+        }
+
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 17px;
+            height: 17px;
+            border-radius: 50%;
+            background: #ff5577;
+            cursor: pointer;
+            box-shadow: 0 0 8px #ff6680;
+            border: 1px solid #ffbbdd;
+        }
+
+        .checkbox-dummy {
+            width: 20px;
+            height: 20px;
+            background: #15101c;
+            border: 2px solid #ff7799;
+            border-radius: 6px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: 0.1s;
+        }
+
+        .checkbox-dummy.active {
+            background: #ff3366;
+            border-color: white;
+            box-shadow: 0 0 8px #ff7799;
+        }
+
+        .checkbox-dummy.active::after {
+            content: "✓";
+            font-size: 14px;
+            font-weight: bold;
+            color: #fff;
+        }
+
+        .stat-badge {
+            font-size: 0.7rem;
+            background: #1e1020;
+            padding: 2px 10px;
+            border-radius: 60px;
+            color: #ff88aa;
+            font-weight: 500;
+        }
+
+        @keyframes pulseSensi {
+            0% { opacity: 0.6; transform: scale(1); }
+            100% { opacity: 1; transform: scale(1.2); }
+        }
+
+        .status-led {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: #ff3366;
+            display: inline-block;
+            margin-right: 7px;
+            box-shadow: 0 0 6px #ff5588;
+            animation: pulseSensi 1s infinite alternate;
+        }
+        
+        .mini-footer {
+            text-align: center;
+            margin-top: 1rem;
+            font-size: 0.65rem;
+            color: #ff99bb;
+            opacity: 0.7;
+            letter-spacing: 1px;
+        }
+    </style>
+</head>
+<body>
+<div class="panel">
+    <div class="header">
+        <h1>🎧 PAINEL HEAD SENSI 🎧</h1>
+        <div class="sensi-badge">⚡ AIMBOT | AIM FOV | NO RECOIL | ANTI TREMEDEIRA ⚡</div>
+        <div class="sub">⚡ SENSIBILIDADE TÁTICA • MÓDULO HEADSHOT ⚡</div>
+    </div>
+
+    <!-- CARD AIMBOT + AIM LOCK -->
+    <div class="feature-card">
+        <div class="feature-title">
+            <span class="icon">🎯</span>
+            <h3>AIMBOT · AIM LOCK</h3>
+            <div style="flex:1"></div>
+            <div class="toggle-dummy" id="aimbotToggle">
+                <div class="knob"></div>
+            </div>
+        </div>
+        <div class="control-row">
+            <span class="control-label">🔒 FORÇA DO LOCK</span>
+            <span class="value-display" id="aimStrengthVal">85%</span>
+        </div>
+        <input type="range" id="aimStrength" min="0" max="100" value="85" step="1">
+        <div class="control-row">
+            <span class="control-label">🎯 PRIORIDADE</span>
+            <div style="display: flex; gap: 14px;">
+                <div style="display: flex; align-items: center; gap:6px;"><span class="checkbox-dummy" id="headPri"></span><span class="stat-badge">🧠 HEAD</span></div>
+                <div style="display: flex; align-items: center; gap:6px;"><span class="checkbox-dummy" id="bodyPri"></span><span class="stat-badge">💪 BODY</span></div>
+            </div>
+        </div>
+        <div style="margin-top: 10px; padding-left: 5px;">
+            <span class="status-led"></span> <span style="color:#ffccdd; font-size:0.7rem;">AIM LOCK READY</span>
+        </div>
+    </div>
+
+    <!-- CARD AIM FOV -->
+    <div class="feature-card">
+        <div class="feature-title">
+            <span class="icon">🔘</span>
+            <h3>AIM FOV · CAMPO DE MIRA</h3>
+            <div style="flex:1"></div>
+            <div class="toggle-dummy" id="fovToggle">
+                <div class="knob"></div>
+            </div>
+        </div>
+        <div class="control-row">
+            <span class="control-label">📐 RAIO DO FOV (PIXELS)</span>
+            <span class="value-display" id="fovValueLabel">120</span>
+        </div>
+        <input type="range" id="fovSlider" min="30" max="220" value="120" step="2">
+        <div class="control-row">
+            <div class="control-label">🎯 VISUALIZAÇÃO DO CONE</div>
+            <div style="width: 38px; height: 38px; background: radial-gradient(circle, rgba(255,51,102,0.3), transparent); border-radius: 50%; border: 1px solid #ff5588;"></div>
+        </div>
+        <div style="font-size: 0.7rem; color:#ff88aa; text-align: center; margin-top: 4px;">〚 DETECÇÃO EXPANDIDA 〛</div>
+    </div>
+
+    <!-- CARD NO RECOIL (estabilizador) -->
+    <div class="feature-card">
+        <div class="feature-title">
+            <span class="icon">🔫</span>
+            <h3>NO RECOIL · ESTABILIZADOR</h3>
+            <div style="flex:1"></div>
+            <div class="toggle-dummy" id="recoilToggle">
+                <div class="knob"></div>
+            </div>
+        </div>
+        <div class="control-row">
+            <span class="control-label">📉 COMPENSAÇÃO VERTICAL</span>
+            <span class="value-display" id="recoilVal">0%</span>
+        </div>
+        <input type="range" id="recoilSlider" min="0" max="100" value="0" step="1">
+        <div class="control-row">
+            <span class="control-label">🔄 AJUSTE HORIZONTAL</span>
+            <span class="value-display" id="horizVal">0%</span>
+        </div>
+        <input type="range" id="horizRecoil" min="0" max="100" value="0" step="1">
+        <div style="font-size: 0.7rem; color:#ff99bb; margin-top: 6px;">⚡ RECOIL NEUTRALIZADO ⚡</div>
+    </div>
+
+    <!-- CARD ANTI TREMEDEIRA + SMOOTH -->
+    <div class="feature-card">
+        <div class="feature-title">
+            <span class="icon">🌀</span>
+            <h3>ANTI TREMEDEIRA · SMOOTH</h3>
+            <div style="flex:1"></div>
+            <div class="toggle-dummy" id="smoothToggle">
+                <div class="knob"></div>
+            </div>
+        </div>
+        <div class="control-row">
+            <span class="control-label">🕹️ SUAVIDADE DA MIRA</span>
+            <span class="value-display" id="smoothVal">7</span>
+        </div>
+        <input type="range" id="smoothSlider" min="1" max="10" value="7" step="1">
+        <div class="control-row">
+            <span class="control-label">🎚️ FILTRO ANTI-BRUSQUIDÃO</span>
+            <div class="toggle-dummy" id="filterToggle" style="width: 42px; height: 24px;">
+                <div class="knob" style="width: 17px; height: 17px;"></div>
+            </div>
+        </div>
+        <div style="font-size: 0.7rem; color:#ff99bb; margin-top: 5px;">〘 ESTABILIDADE MÁXIMA 〙</div>
+    </div>
+    
+    <div class="mini-footer">
+        ◈ HEAD SENSI ◈ MIRA PRECISA • CONTROLE TOTAL ◈
+    </div>
+</div>
+
+<script>
+    // Painel Head Sensi - Interface 100% visual / cosmética.
+    // Nenhuma interação com o jogo, apenas elementos de simulação de estilo nos controles.
+    
+    const aimbotToggle = document.getElementById('aimbotToggle');
+    const fovToggle = document.getElementById('fovToggle');
+    const recoilToggle = document.getElementById('recoilToggle');
+    const smoothToggle = document.getElementById('smoothToggle');
+    const filterToggle = document.getElementById('filterToggle');
+    const headPri = document.getElementById('headPri');
+    const bodyPri = document.getElementById('bodyPri');
+    
+    const aimStrengthSlider = document.getElementById('aimStrength');
+    const aimStrengthVal = document.getElementById('aimStrengthVal');
+    const fovSlider = document.getElementById('fovSlider');
+    const fovValueLabel = document.getElementById('fovValueLabel');
+    const recoilSlider = document.getElementById('recoilSlider');
+    const recoilValSpan = document.getElementById('recoilVal');
+    const horizRecoil = document.getElementById('horizRecoil');
+    const horizValSpan = document.getElementById('horizVal');
+    const smoothSlider = document.getElementById('smoothSlider');
+    const smoothValSpan = document.getElementById('smoothVal');
+    
+    let aimbotActive = false, fovActive = false, recoilActive = false, smoothActive = false, filterActive = false;
+    let headActive = false, bodyActive = false;
+    
+    function toggleSwitch(elem, stateSetter) {
+        if(elem.classList.contains('active')) {
+            elem.classList.remove('active');
+            stateSetter(false);
+            return false;
+        } else {
+            elem.classList.add('active');
+            stateSetter(true);
+            return true;
+        }
+    }
+    
+    aimStrengthSlider.addEventListener('input', function() {
+        let val = parseInt(this.value);
+        aimStrengthVal.innerText = val + '%';
+        if(aimbotActive && val > 70) {
+            aimStrengthVal.style.color = "#ff99cc";
+            aimStrengthVal.style.textShadow = "0 0 3px #ff3366";
+        } else {
+            aimStrengthVal.style.color = "#ff5f8e";
+            aimStrengthVal.style.textShadow = "none";
+        }
+    });
+    
+    fovSlider.addEventListener('input', function() {
+        fovValueLabel.innerText = parseInt(this.value);
+    });
+    
+    recoilSlider.addEventListener('input', function() {
+        recoilValSpan.innerText = parseInt(this.value) + '%';
+        updateRecoilStability();
+    });
+    
+    horizRecoil.addEventListener('input', function() {
+        horizValSpan.innerText = parseInt(this.value) + '%';
+        updateRecoilStability();
+    });
+    
+    smoothSlider.addEventListener('input', function() {
+        smoothValSpan.innerText = parseInt(this.value);
+    });
+    
+    aimbotToggle.addEventListener('click', (e) => {
+        e.stopPropagation();
+        aimbotActive = toggleSwitch(aimbotToggle, (s) => aimbotActive = s);
+        const ledSpan = aimbotToggle.closest('.feature-card')?.querySelector('.status-led');
+        if(ledSpan) {
+            if(aimbotActive) {
+                ledSpan.style.background = "#ff5577";
+                ledSpan.style.boxShadow = "0 0 10px #ff3366";
+            } else {
+                ledSpan.style.background = "#aa4466";
+                ledSpan.style.boxShadow = "none";
+            }
+        }
+        let strVal = parseInt(aimStrengthSlider.value);
+        if(aimbotActive && strVal > 70) aimStrengthVal.style.color = "#ff99cc";
+        else aimStrengthVal.style.color = "#ff5f8e";
+    });
+    
+    fovToggle.addEventListener('click', () => {
+        fovActive = toggleSwitch(fovToggle, (s) => fovActive = s);
+        const fovCard = fovToggle.closest('.feature-card');
+        if(fovActive && fovCard) fovCard.style.borderLeftColor = "#ff88bb";
+        else if(fovCard) fovCard.style.borderLeftColor = "#ff3366";
+    });
+    
+    recoilToggle.addEventListener('click', () => {
+        recoilActive = toggleSwitch(recoilToggle, (s) => recoilActive = s);
+        const recoilCard = recoilToggle.closest('.feature-card');
+        if(recoilActive && recoilCard) {
+            recoilCard.style.background = "rgba(30, 12, 25, 0.75)";
+            recoilCard.style.boxShadow = "0 0 12px rgba(255,50,100,0.5)";
+        } else if(recoilCard) {
+            recoilCard.style.background = "rgba(0, 0, 0, 0.55)";
+            recoilCard.style.boxShadow = "0 5px 15px rgba(0,0,0,0.5)";
+        }
+        updateRecoilStability();
+    });
+    
+    smoothToggle.addEventListener('click', () => {
+        smoothActive = toggleSwitch(smoothToggle, (s) => smoothActive = s);
+        if(smoothActive) smoothSlider.style.boxShadow = "0 0 5px #ff6680";
+        else smoothSlider.style.boxShadow = "none";
+    });
+    
+    filterToggle.addEventListener('click', () => {
+        filterActive = toggleSwitch(filterToggle, (s) => filterActive = s);
+    });
+    
+    headPri.addEventListener('click', (e) => {
+        e.stopPropagation();
+        if(headPri.classList.contains('active')) {
+            headPri.classList.remove('active');
+            headActive = false;
+        } else {
+            headPri.classList.add('active');
+            headActive = true;
+            if(bodyActive) {
+                bodyPri.classList.remove('active');
+                bodyActive = false;
+            }
+        }
+    });
+    
+    bodyPri.addEventListener('click', (e) => {
+        e.stopPropagation();
+        if(bodyPri.classList.contains('active')) {
+            bodyPri.classList.remove('active');
+            bodyActive = false;
+        } else {
+            bodyPri.classList.add('active');
+            bodyActive = true;
+            if(headActive) {
+                headPri.classList.remove('active');
+                headActive = false;
+            }
+        }
+    });
+    
+    function updateRecoilStability() {
+        let vert = parseInt(recoilSlider.value);
+        let horiz = parseInt(horizRecoil.value);
+        let totalReduction = (vert + horiz) / 2;
+        const recoilNote = document.querySelector('#recoilToggle')?.closest('.feature-card')?.querySelector('div:last-child');
+        if(recoilActive && totalReduction > 65 && recoilNote) {
+            recoilNote.style.color = "#ffbbdd";
+            recoilNote.style.textShadow = "0 0 2px #ff3366";
+        } else if(recoilNote) {
+            recoilNote.style.color = "#ff99bb";
+            recoilNote.style.textShadow = "none";
+        }
+    }
+    
+    // inicialização: todos os toggles começão desativados
+    aimbotToggle.classList.remove('active');
+    fovToggle.classList.remove('active');
+    recoilToggle.classList.remove('active');
+    smoothToggle.classList.remove('active');
+    filterToggle.classList.remove('active');
+    headPri.classList.remove('active');
+    bodyPri.classList.remove('active');
+    
+    aimStrengthVal.innerText = '85%';
+    fovValueLabel.innerText = '120';
+    recoilValSpan.innerText = '0%';
+    horizValSpan.innerText = '0%';
+    smoothValSpan.innerText = '7';
+    
+    aimbotActive = false; fovActive = false; recoilActive = false; smoothActive = false; filterActive = false;
+    headActive = false; bodyActive = false;
+    
+    // apenas efeitos visuais nos sliders
+    document.querySelectorAll('input[type="range"]').forEach(slider => {
+        slider.addEventListener('input', function() {
+            this.style.opacity = '0.85';
+            setTimeout(() => { if(this) this.style.opacity = '1'; }, 80);
+        });
+    });
+    
+    // pequeno efeito de clique nos cards
+    document.querySelectorAll('.feature-card').forEach(card => {
+        card.addEventListener('click', (e) => {
+            if(e.target.closest('.toggle-dummy') || e.target.closest('.checkbox-dummy') || e.target.closest('input')) return;
+            card.style.transform = "scale(0.99)";
+            setTimeout(() => { card.style.transform = ""; }, 120);
+        });
+    });
+</script>
+</body>
+</html>
